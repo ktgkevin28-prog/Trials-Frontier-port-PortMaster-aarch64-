@@ -1,5 +1,5 @@
 # Trials Frontier – PortMaster port (aarch64)
-![Trials Frontier on RG35XXH](screenshots/FrontierLogo.webp)
+![Trials Frontier on RG35XXH](screenshot/FrontierLogo.webp)
 
 An unofficial port of Trials Frontier (RedLynx / Ubisoft) from Android to Linux handhelds. A small loader (`tfhost`) runs the game's native libraries on top of SDL2 and OpenGL ES 2.
 
