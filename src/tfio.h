@@ -89,8 +89,8 @@ static void click(int down)
 static void button(int b, int down)
 {
     static const int map[] = { [SDL_CONTROLLER_BUTTON_A] = 96, [SDL_CONTROLLER_BUTTON_B] = 97, [SDL_CONTROLLER_BUTTON_X] = 99,
-        [SDL_CONTROLLER_BUTTON_Y] = 100,
-        [SDL_CONTROLLER_BUTTON_LEFTSTICK] = 106, [SDL_CONTROLLER_BUTTON_START] = 108, [SDL_CONTROLLER_BUTTON_DPAD_UP] = 19,
+        
+        [SDL_CONTROLLER_BUTTON_LEFTSTICK] = 106,  [SDL_CONTROLLER_BUTTON_DPAD_UP] = 19,
         [SDL_CONTROLLER_BUTTON_DPAD_DOWN] = 20 };
     if (down && pad && SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_BACK) && b == SDL_CONTROLLER_BUTTON_START) quit = 1;
     /* R3 selalu klik; A klik selama kursor masih tampil */
@@ -109,20 +109,24 @@ static void input(float dt)
         else if (e.type == SDL_CONTROLLERBUTTONDOWN || e.type == SDL_CONTROLLERBUTTONUP) button(e.cbutton.button, e.type == SDL_CONTROLLERBUTTONDOWN);
     }
     if (!pad) return;
-    /* empat tombol di layar (posisi dari screenshot device 640x480), tiap tombol punya pointer sendiri */
+    /* enam tombol di layar (posisi dari screenshot device 640x480), tiap tombol punya pointer sendiri */
     #define BTN(b) SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_##b)
     int lx = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX);
-    int want[4] = {
+    int want[6] = {
         lx < -12000 || BTN(DPAD_LEFT) || BTN(LEFTSHOULDER),                        /* miring kiri */
         lx > 12000 || BTN(DPAD_RIGHT) || BTN(RIGHTSHOULDER),                       /* miring kanan */
         SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 12000,   /* L2: panah kiri */
-        SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 12000 };/* R2: panah kanan */
-    static const float bx[4] = { 0.094f, 0.245f, 0.775f, 0.910f };
-    static int on[4];
-    for (int i = 0; touch && i < 4; i++) if (want[i] != on[i]) {
+        SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 12000,   /* R2: panah kanan */
+        BTN(START) && !BTN(BACK),                                                  /* pause, kiri atas */
+        BTN(Y) };                                                                  /* panah balik, kanan atas */
+    static const float bx[6] = { 0.094f, 0.245f, 0.775f, 0.910f, 0.060f, 0.920f };
+    static const float by[6] = { 0.865f, 0.865f, 0.865f, 0.865f, 0.073f, 0.078f };
+    static int on[6];
+    for (int i = 0; touch && i < 6; i++) if (want[i] != on[i]) {
         on[i] = want[i];
-        int n = on[0] + on[1] + on[2] + on[3] + (on[i] ? 0 : 1);
-        touch(fj_env(), g_act, on[i] ? 0 : 2, W * bx[i], H * 0.865f, i + 1, n);
+        int n = on[i] ? 0 : 1;
+        for (int k = 0; k < 6; k++) n += on[k];
+        touch(fj_env(), g_act, on[i] ? 0 : 2, W * bx[i], H * by[i], i + 1, n);
     }
     joyx = joyy = 0; /* kemiringan sudah lewat tombol layar, jangan dobel */
     float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_RIGHTX) / 32767.0f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_RIGHTY) / 32767.0f;

@@ -30,8 +30,10 @@ The official servers have been shut down, so online features are not working. In
 | R2 | Right arrow on screen |
 | L2 | Left arrow on screen |
 | Left analog / D-pad left-right / L1-R1 | Tilt bike |
-| Right Analog | Move cursor |
+| Right analog | Move cursor |
 | R3, or A when cursor appears | Click |
+| Start | Pause |
+| Y | Back arrow (top right) |
 | Select | Back |
 | Select + Start | Exit |
 
