@@ -1,0 +1,7 @@
+*.apk
+*.obb
+*.dat
+gamelib/
+save/
+gamedata/
+out/
